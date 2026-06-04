@@ -1,43 +1,80 @@
-import type { Metadata } from "next";
-import { OpenView } from "@/components/main/open-view";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Open & Edit Office Documents Online — ZIZIYI Office",
-  description:
-    "A serverless, privacy-first web office application. Open, view, and edit Word (.docx), Excel (.xlsx), and PowerPoint (.pptx) documents directly in your browser — no upload, no server, fully local.",
-  keywords: [
-    "web office",
-    "online document editor",
-    "open docx in browser",
-    "Word online",
-    "Excel online",
-    "PowerPoint online",
-    "DOCX viewer",
-    "XLSX editor",
-    "PPTX editor",
-    "serverless office",
-    "privacy-first",
-    "ZIZIYI",
-    "OnlyOffice",
-  ],
-  alternates: {
-    canonical: "https://office.ziziyi.com",
-  },
-  openGraph: {
-    title: "Open & Edit Office Documents Online — ZIZIYI Office",
-    description:
-      "Open, view, and edit Word, Excel, and PowerPoint documents entirely in your browser. No upload, no server — your files stay private.",
-    url: "https://office.ziziyi.com",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Open & Edit Office Documents Online — ZIZIYI Office",
-    description:
-      "Open, view, and edit Word, Excel, and PowerPoint documents entirely in your browser. No upload, no server — your files stay private.",
-  },
-};
+import { useState } from "react";
 
-export default function HomePage() {
-  return <OpenView />;
+export default function Page() {
+  const [baslik, setBaslik] = useState("");
+  const [icerik, setIcerik] = useState("");
+
+  const kaydet = async () => {
+    const veri = {
+      baslik,
+      icerik,
+      tarih: new Date(),
+    };
+
+    const response = await fetch("/api/save", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(veri),
+    });
+
+    const result = await response.json();
+
+    alert(result.message);
+  };
+
+  return (
+    <div style={{ padding: "40px" }}>
+      <h1>Doküman Kayıt ve Arşiv Sistemi</h1>
+
+      <p>
+        Veriler JSON formatında MySQL veritabanına kaydedilir.
+      </p>
+
+      <input
+        type="text"
+        placeholder="Doküman başlığı"
+        value={baslik}
+        onChange={(e) => setBaslik(e.target.value)}
+        style={{
+          display: "block",
+          marginTop: "20px",
+          marginBottom: "10px",
+          padding: "10px",
+          width: "300px",
+          color: "black",
+        }}
+      />
+
+      <textarea
+        placeholder="Doküman içeriği"
+        value={icerik}
+        onChange={(e) => setIcerik(e.target.value)}
+        style={{
+          display: "block",
+          marginBottom: "10px",
+          padding: "10px",
+          width: "300px",
+          height: "120px",
+          color: "black",
+        }}
+      />
+
+      <button
+        onClick={kaydet}
+        style={{
+          padding: "10px 20px",
+          backgroundColor: "blue",
+          color: "white",
+          border: "none",
+          borderRadius: "5px",
+        }}
+      >
+        Kaydet
+      </button>
+    </div>
+  );
 }
